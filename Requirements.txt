@@ -1,0 +1,3 @@
+yfinance==0.2.54
+finnhub-python==2.4.20
+groq==0.11.0

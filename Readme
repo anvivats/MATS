@@ -1,0 +1,93 @@
+# 🤖 Nifty50 AI Trading Agent
+
+A memory-augmented LLM agent for stock analysis on Indian markets (Nifty 50).  
+Built with LangChain-style design using **Groq LLaMA3**, **yfinance**, and **Finnhub**.
+
+---
+
+## 📌 What It Does
+
+- Fetches **live price data** and **news headlines** for 10 Nifty 50 stocks
+- Uses an **LLM agent** (Groq LLaMA3) to reason and output **BUY / SELL / HOLD**
+- Agent has a **memory layer** — it reads its own past decisions before deciding again
+- Runs two conditions and compares them:
+  - **Condition A** — Agent without memory (baseline)
+  - **Condition B** — Agent with memory (novel contribution)
+- Outputs **Sharpe ratio**, **accuracy**, **max drawdown**, **avg return**
+
+---
+
+## 🗂 Project Structure
+
+```
+nifty-agent/
+├── config.py       # API keys + ticker list + dates
+├── data.py         # Price data (yfinance) + news (Finnhub)
+├── agent.py        # LLM agent with chain-of-thought prompting
+├── memory.py       # Stores & retrieves past trade decisions
+├── evaluate.py     # Sharpe ratio, accuracy, drawdown metrics
+├── main.py         # Runs full pipeline for both conditions
+└── requirements.txt
+```
+
+---
+
+## ⚙️ Setup
+
+```bash
+# 1. Clone and install
+git clone https://github.com/yourusername/nifty-agent
+cd nifty-agent
+pip install -r requirements.txt
+
+# 2. Add your API keys to config.py
+GROQ_API_KEY    = "your_key"   # console.groq.com (free)
+FINNHUB_API_KEY = "your_key"   # finnhub.io (free)
+
+# 3. Run the agent
+python main.py
+
+# 4. See results comparison
+python main.py --metrics
+```
+
+---
+
+## 📊 Research Design
+
+| Condition | Memory | Description |
+|---|---|---|
+| A (Baseline) | ❌ No | Agent decides without any past context |
+| B (Proposed) | ✅ Yes | Agent reads past decisions before deciding |
+
+**Hypothesis**: An agent that reflects on its own trading history makes better decisions than a memoryless agent.
+
+**Metrics**: Accuracy · Sharpe Ratio · Max Drawdown · Avg Return
+
+---
+
+## 🧠 Stocks Covered
+
+| Ticker | Company | Sector |
+|---|---|---|
+| INFY.NS | Infosys | IT |
+| TCS.NS | TCS | IT |
+| HDFCBANK.NS | HDFC Bank | Banking |
+| ICICIBANK.NS | ICICI Bank | Banking |
+| RELIANCE.NS | Reliance | Energy |
+| WIPRO.NS | Wipro | IT |
+| TATAMOTORS.NS | Tata Motors | Auto |
+| HINDUNILVR.NS | HUL | FMCG |
+| BAJFINANCE.NS | Bajaj Finance | NBFC |
+| SUNPHARMA.NS | Sun Pharma | Pharma |
+
+---
+
+## 📅 Backtest Period
+**January 2025 – December 2025**
+
+---
+
+## 📄 Paper
+This project is designed as a research study.  
+Target venue: **ICAIF 2026** / **FinNLP @ EMNLP 2026**
