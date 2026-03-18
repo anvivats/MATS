@@ -1,93 +1,67 @@
-# 🤖 Nifty50 AI Trading Agent
+CopyMATS: Memory-Augmented Trading System
 
-A memory-augmented LLM agent for stock analysis on Indian markets (Nifty 50).  
-Built with LangChain-style design using **Groq LLaMA3**, **yfinance**, and **Finnhub**.
+A memory-augmented LLM agent for stock analysis on Indian equity markets (Nifty 50).
 
----
+MATS investigates whether equipping an LLM trading agent with persistent memory of its own past decisions improves decision quality. The system is evaluated under two experimental conditions — stateless (no memory) and memory-augmented — on nine Nifty 50 constituent stocks using real price data and live news headlines.
 
-## 📌 What It Does
+Research Summary
+MetricNo MemoryWith MemoryDecision Accuracy77.8%77.8%Avg. 5-Day Return+1.56%+1.56%Sharpe Ratio6.4396.439Max Drawdown−1.082%−1.082%
+Memory augmentation altered agent decisions on 55.6% of evaluated stocks, with the most notable effect being the avoidance of an incorrect SELL call on BAJFINANCE (actual 5-day return: +5.36%).
 
-- Fetches **live price data** and **news headlines** for 10 Nifty 50 stocks
-- Uses an **LLM agent** (Groq LLaMA3) to reason and output **BUY / SELL / HOLD**
-- Agent has a **memory layer** — it reads its own past decisions before deciding again
-- Runs two conditions and compares them:
-  - **Condition A** — Agent without memory (baseline)
-  - **Condition B** — Agent with memory (novel contribution)
-- Outputs **Sharpe ratio**, **accuracy**, **max drawdown**, **avg return**
+Project Structure
+MATS/
+│
+├── config.py       # API keys, ticker list, date range, model settings
+├── data.py         # Price data retrieval (stooq) and news (Finnhub API)
+├── agent.py        # LLM reasoning engine with chain-of-thought prompting
+├── memory.py       # Persistent memory — stores and retrieves past decisions
+├── evaluate.py     # Accuracy, Sharpe ratio, drawdown computation
+├── main.py         # Orchestration — runs both experimental conditions
+│
+├── storage/
+│   ├── memory.json     # Agent's trade history (auto-generated)
+│   └── results.json    # Experiment results (auto-generated)
+│
+├── .env                # API keys (not tracked by git)
+├── .gitignore
+├── requirements.txt
+└── README.md
+Module Descriptions
+config.py
+Central configuration file. Stores the list of 10 Nifty 50 tickers, backtest date range, LLM model name, and file paths. API keys are loaded from .env via python-dotenv.
+data.py
+Fetches historical OHLCV data from stooq via pandas-datareader. Computes 20-day MA, 50-day MA, average volume, and a binary trend signal. Also retrieves the last 7 days of news headlines from the Finnhub API for each ticker.
+agent.py
+Constructs a structured chain-of-thought prompt combining price data, news, and (optionally) the memory summary. Sends the prompt to Groq's LLaMA-3.1-8b-instant and parses the structured DECISION: [BUY|SELL|HOLD] | REASON: ... output.
+memory.py
+Reads and writes trade decisions to a local JSON file. At inference time, retrieves prior decisions for the target ticker and serialises them into a plain-English summary injected into the LLM prompt. In the baseline condition, this step is skipped entirely.
+evaluate.py
+Computes decision accuracy, average 5-day return, Sharpe ratio, and maximum drawdown across all trades. Prints a side-by-side comparison of both experimental conditions.
+main.py
+Orchestrates the full pipeline. Downloads all stock data once at startup, then runs Condition A (no memory) followed by Condition B (with memory), and prints the final results table.
 
----
+Setup
+Prerequisites
 
-## 🗂 Project Structure
+Python 3.10+
+Free API keys from Groq and Finnhub
 
-```
-nifty-agent/
-├── config.py       # API keys + ticker list + dates
-├── data.py         # Price data (yfinance) + news (Finnhub)
-├── agent.py        # LLM agent with chain-of-thought prompting
-├── memory.py       # Stores & retrieves past trade decisions
-├── evaluate.py     # Sharpe ratio, accuracy, drawdown metrics
-├── main.py         # Runs full pipeline for both conditions
-└── requirements.txt
-```
-
----
-
-## ⚙️ Setup
-
-```bash
-# 1. Clone and install
-git clone https://github.com/yourusername/nifty-agent
-cd nifty-agent
+Installation
+bashgit clone https://github.com/anvivats/MATS.git
+cd MATS
 pip install -r requirements.txt
+pip install python-dotenv
+Configuration
+Create a .env file in the project root:
+GROQ_API_KEY=your_groq_key_here
+FINNHUB_API_KEY=your_finnhub_key_here
+Create the storage directory:
+bashmkdir storage
+Running the Experiment
+bashpython main.py
+To view results only:
+bashpython main.py --metrics
 
-# 2. Add your API keys to config.py
-GROQ_API_KEY    = "your_key"   # console.groq.com (free)
-FINNHUB_API_KEY = "your_key"   # finnhub.io (free)
-
-# 3. Run the agent
-python main.py
-
-# 4. See results comparison
-python main.py --metrics
-```
-
----
-
-## 📊 Research Design
-
-| Condition | Memory | Description |
-|---|---|---|
-| A (Baseline) | ❌ No | Agent decides without any past context |
-| B (Proposed) | ✅ Yes | Agent reads past decisions before deciding |
-
-**Hypothesis**: An agent that reflects on its own trading history makes better decisions than a memoryless agent.
-
-**Metrics**: Accuracy · Sharpe Ratio · Max Drawdown · Avg Return
-
----
-
-## 🧠 Stocks Covered
-
-| Ticker | Company | Sector |
-|---|---|---|
-| INFY.NS | Infosys | IT |
-| TCS.NS | TCS | IT |
-| HDFCBANK.NS | HDFC Bank | Banking |
-| ICICIBANK.NS | ICICI Bank | Banking |
-| RELIANCE.NS | Reliance | Energy |
-| WIPRO.NS | Wipro | IT |
-| TATAMOTORS.NS | Tata Motors | Auto |
-| HINDUNILVR.NS | HUL | FMCG |
-| BAJFINANCE.NS | Bajaj Finance | NBFC |
-| SUNPHARMA.NS | Sun Pharma | Pharma |
-
----
-
-## 📅 Backtest Period
-**January 2025 – December 2025**
-
----
-
-## 📄 Paper
-This project is designed as a research study.  
-Target venue: **ICAIF 2026** / **FinNLP @ EMNLP 2026**
+ 
+Backtest period: January 2025 – December 2025
+Decision date: June 1, 2025
